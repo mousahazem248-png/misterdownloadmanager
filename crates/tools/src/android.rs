@@ -302,12 +302,15 @@ pub fn ffmpeg() -> Option<crate::Installed> {
 }
 
 /// `--js-runtimes quickjs:<qjs>`: YouTube's pages need a JavaScript runtime (#852).
+/// Use `android_sdkless` on Android to avoid 45s+ QuickJS base.js solving on mobile CPUs.
 pub fn js_runtime_args() -> Option<Vec<String>> {
     let h = helpers()?;
     h.qjs().exists().then(|| {
         vec![
             "--js-runtimes".to_owned(),
             format!("quickjs:{}", h.qjs().display()),
+            "--extractor-args".to_owned(),
+            "youtube:player_client=android_sdkless".to_owned(),
         ]
     })
 }
